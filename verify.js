@@ -8,6 +8,7 @@ const supabase = createClient(supabaseUrl, supabaseAnonKey);
 async function verify() {
   console.log('Test de connexion à la base de données Supabase...');
   
+  // eslint-disable-next-line no-unused-vars
   const { data, error } = await supabase.from('dossiers').select('email').limit(1);
 
   if (error) {

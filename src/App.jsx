@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useRef } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   BookOpen, Stethoscope, GraduationCap, FileText, CheckCircle2, Clock,
   AlertCircle, ChevronRight, BarChart3, Award, Users, ArrowLeft, Plus,
@@ -6,11 +6,6 @@ import {
   Printer, BrainCircuit, ShieldAlert, Heart, MapPin, Menu
 } from 'lucide-react';
 
-import { initializeApp } from 'firebase/app';
-import {
-  getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword,
-  signOut, onAuthStateChanged, updateProfile, signInWithCustomToken
-} from 'firebase/auth';
 import { supabase } from './supabase';
 
 // --- DONNÉES INITIALES (Grille JORT 2021) ---
@@ -168,10 +163,8 @@ const ProgressBar = ({ progress }) => (
 
 // --- MOTEUR DE COACHING / RECOMMANDATIONS (Avancé JORT) ---
 const CoachingEngine = ({ data }) => {
-  const [tips, setTips] = useState([]);
-
-  useEffect(() => {
-    if (!data) return;
+  const tips = useMemo(() => {
+    if (!data) return [];
     const newTips = [];
     let hasEthics = false;
     let hasPlagiarismReport = false;
@@ -210,7 +203,7 @@ const CoachingEngine = ({ data }) => {
       newTips.push({ type: 'success', msg: `Félicitations Dr NAIJA ! Toutes les pièces requises semblent réunies. Assurez-vous du dépôt 48h avant la clôture.` });
     }
 
-    setTips(newTips);
+    return newTips;
   }, [data]);
 
   return (
@@ -453,40 +446,40 @@ const AuthScreen = ({ onLoginSuccess }) => {
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4">
       <div className="max-w-md w-full bg-white rounded-xl shadow-2xl border border-slate-200 overflow-hidden relative">
-        <div className="absolute top-0 right-0 w-32 h-32 bg-blue-50 rounded-bl-full opacity-50"></div>
-        <div className="bg-blue-950 p-8 text-center relative z-10 border-b-4 border-indigo-500">
-          <Heart className="w-12 h-12 text-rose-400 mx-auto mb-3 animate-pulse" />
-          <h1 className="text-2xl font-black text-white tracking-widest uppercase">Concours PHU</h1>
-          <p className="text-blue-200 text-sm mt-2 font-medium">Préparation Dossier JORT 2021</p>
+        <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-50 rounded-bl-full opacity-50"></div>
+        <div className="bg-indigo-950 p-8 text-center relative z-10 border-b-4 border-indigo-500">
+          <BrainCircuit className="w-12 h-12 text-indigo-400 mx-auto mb-3 animate-pulse" />
+          <h1 className="text-3xl font-black text-white tracking-widest uppercase">Res-Innov</h1>
+          <p className="text-indigo-200 text-sm mt-2 font-medium">Plateforme IA pour la Recherche Académique</p>
         </div>
 
         <div className="p-8 relative z-10">
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label className="block text-sm font-bold text-slate-700 mb-1">Identifiant Candidat</label>
+              <label className="block text-sm font-bold text-slate-700 mb-1">Email (Chercheur)</label>
               <input
-                type="email" required placeholder="dr.naija@hopital.tn"
-                className="w-full px-4 py-3 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 transition-all font-medium text-slate-800 placeholder-slate-400"
+                type="email" required placeholder="chercheur@universite.edu"
+                className="w-full px-4 py-3 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500 transition-all font-medium text-slate-800 placeholder-slate-400"
                 value={email} onChange={(e) => setEmail(e.target.value)}
               />
             </div>
             <div>
-              <label className="block text-sm font-bold text-slate-700 mb-1">Mot de passe / Code d'accès</label>
+              <label className="block text-sm font-bold text-slate-700 mb-1">Mot de passe</label>
               <input
                 type="password" required placeholder="••••••••"
-                className="w-full px-4 py-3 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 transition-all"
+                className="w-full px-4 py-3 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
                 value={password} onChange={(e) => setPassword(e.target.value)}
               />
             </div>
-            <button type="submit" className="w-full py-3 px-4 bg-blue-900 text-white text-lg font-bold rounded-lg hover:bg-blue-800 transition-colors shadow-md mt-4 flex justify-center items-center gap-2">
+            <button type="submit" className="w-full py-3 px-4 bg-indigo-700 text-white text-lg font-bold rounded-lg hover:bg-indigo-600 transition-colors shadow-md mt-4 flex justify-center items-center gap-2">
               <LogOut className="w-5 h-5 rotate-180" />
-              Accéder au portail
+              Accéder à Res-Innov
             </button>
           </form>
         </div>
       </div>
-      <div className="mt-8 text-center text-xs text-slate-500">
-        Données persistées localement via IndexedDB pour garantir la sécurité de vos scans.
+      <div className="mt-8 text-center text-xs text-slate-500 max-w-md">
+        Votre espace personnel de recherche scientifique. Les données sont persistées de manière sécurisée.
       </div>
     </div>
   );
@@ -511,7 +504,7 @@ const ReportView = ({ data, user }) => {
       </div>
 
       <div className="space-y-8">
-        {data.sections.map((section, idx) => (
+        {data.sections.map((section) => (
           <div key={section.id} className="break-inside-avoid">
             <h3 className="text-xl font-bold mb-3 text-blue-900 border-b-2 border-blue-900 pb-1 flex justify-between items-end">
               <span>{section.title}</span>
@@ -707,6 +700,400 @@ const PlanAction = () => {
   );
 };
 
+// --- NOUVEAU MODULE: INNOVATION & CRITICAL THINKING ---
+const InnovationModule = () => {
+  const [topic, setTopic] = useState("");
+  const [responses, setResponses] = useState([]);
+  const [activeTab, setActiveTab] = useState("avocat");
+
+  const handleSimulateAI = (e) => {
+    e.preventDefault();
+    if (!topic.trim()) return;
+
+    let response = "";
+    if (activeTab === "avocat") {
+      response = `L'Avocat du Diable : Votre hypothèse principale sur "${topic}" suppose une corrélation directe. Cependant, avez-vous envisagé les biais de sélection potentiels ? Que se passe-t-il si la variable cachée 'X' explique vos résultats initiaux au lieu de la cause que vous avancez ?`;
+    } else if (activeTab === "gaps") {
+      response = `Identification des Lacunes : Sur le sujet "${topic}", la majorité des études récentes (2020-2023) se concentrent sur les effets à court terme. Il y a un "research gap" significatif sur l'impact longitudinal et la modélisation prédictive avec des cohortes diversifiées.`;
+    } else {
+      response = `Générateur de Questions : Au lieu d'explorer globalement "${topic}", essayez de répondre à : "Dans quelles conditions spécifiques le mécanisme principal échoue-t-il ?" ou "Comment l'application de ce concept dans un contexte à faibles ressources modifie-t-elle le paradigme habituel ?"`;
+    }
+
+    setResponses([{ text: response, tab: activeTab, date: new Date().toLocaleTimeString() }, ...responses]);
+    setTopic("");
+  };
+
+  return (
+    <section className="scroll-mt-24 mb-24 mt-8 animate-in fade-in duration-500">
+      <div className="mb-10 text-center md:text-left">
+        <h2 className="text-3xl font-bold text-slate-800 flex items-center justify-center md:justify-start gap-2">
+          <Lightbulb className="w-8 h-8 text-amber-500" />
+          Innovation & Critical Thinking
+        </h2>
+        <p className="mt-4 text-slate-600 max-w-4xl text-lg">
+          L'IA ne rédige pas à votre place, elle vous force à approfondir. Choisissez un outil critique et soumettez votre idée.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="lg:col-span-1 space-y-4">
+          <button onClick={() => setActiveTab('avocat')} className={`w-full text-left p-4 rounded-xl border transition-all ${activeTab === 'avocat' ? 'bg-rose-50 border-rose-300 shadow-sm' : 'bg-white border-slate-200 hover:border-slate-300'}`}>
+            <h3 className={`font-bold flex items-center gap-2 ${activeTab === 'avocat' ? 'text-rose-800' : 'text-slate-700'}`}><ShieldAlert className="w-5 h-5" /> L'Avocat du Diable</h3>
+            <p className="text-sm mt-1 text-slate-500">Contester vos hypothèses et identifier les failles logiques.</p>
+          </button>
+
+          <button onClick={() => setActiveTab('gaps')} className={`w-full text-left p-4 rounded-xl border transition-all ${activeTab === 'gaps' ? 'bg-indigo-50 border-indigo-300 shadow-sm' : 'bg-white border-slate-200 hover:border-slate-300'}`}>
+            <h3 className={`font-bold flex items-center gap-2 ${activeTab === 'gaps' ? 'text-indigo-800' : 'text-slate-700'}`}><BarChart3 className="w-5 h-5" /> Research Gaps</h3>
+            <p className="text-sm mt-1 text-slate-500">Trouver ce qui manque dans la littérature, pas ce qui a été fait.</p>
+          </button>
+
+          <button onClick={() => setActiveTab('questions')} className={`w-full text-left p-4 rounded-xl border transition-all ${activeTab === 'questions' ? 'bg-emerald-50 border-emerald-300 shadow-sm' : 'bg-white border-slate-200 hover:border-slate-300'}`}>
+            <h3 className={`font-bold flex items-center gap-2 ${activeTab === 'questions' ? 'text-emerald-800' : 'text-slate-700'}`}><BrainCircuit className="w-5 h-5" /> Générateur de Questions</h3>
+            <p className="text-sm mt-1 text-slate-500">Des prompts pour orienter l'exploration et garder le chercheur aux commandes.</p>
+          </button>
+        </div>
+
+        <div className="lg:col-span-2">
+          <Card className="p-6">
+            <form onSubmit={handleSimulateAI} className="mb-6 flex flex-col gap-3">
+              <label className="text-sm font-bold text-slate-700">Soumettez votre idée, concept ou hypothèse de recherche :</label>
+              <textarea
+                value={topic}
+                onChange={(e) => setTopic(e.target.value)}
+                placeholder="Ex: L'utilisation de l'IA générative améliore les résultats cliniques en télémédecine..."
+                className="w-full p-4 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none resize-none h-32 text-sm text-slate-700"
+              />
+              <div className="flex justify-end">
+                <button type="submit" disabled={!topic.trim()} className="px-6 py-2 bg-indigo-700 text-white rounded-lg font-bold hover:bg-indigo-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2">
+                  <Sparkles className="w-4 h-4" />
+                  Générer la réflexion
+                </button>
+              </div>
+            </form>
+
+            <div className="space-y-4">
+              <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider border-b border-slate-100 pb-2">Historique des réflexions</h4>
+              {responses.length === 0 ? (
+                <p className="text-sm text-slate-400 italic text-center py-8">Aucune réflexion générée pour le moment.</p>
+              ) : (
+                responses.map((resp, i) => (
+                  <div key={i} className={`p-4 rounded-lg border text-sm shadow-sm ${
+                    resp.tab === 'avocat' ? 'bg-rose-50 border-rose-200 text-rose-900' :
+                    resp.tab === 'gaps' ? 'bg-indigo-50 border-indigo-200 text-indigo-900' :
+                    'bg-emerald-50 border-emerald-200 text-emerald-900'
+                  }`}>
+                    <span className="block text-[10px] font-bold opacity-50 mb-2">{resp.date}</span>
+                    {resp.text}
+                  </div>
+                ))
+              )}
+            </div>
+          </Card>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+// --- NOUVEAU MODULE: GUIDE 12 POINTS ---
+const StructurationGuide = () => {
+  const points = [
+    { id: 1, title: "Titre Percutant", desc: "Guide pour refléter l'innovation du projet.", icon: "Lightbulb" },
+    { id: 2, title: "Résumé (Abstract)", desc: "Aide à synthétiser les 4 piliers (Contexte, Méthodes, Résultats, Conclusion).", icon: "FileText" },
+    { id: 3, title: "Problématique", desc: "Inciter le chercheur à définir précisément l'objectif original.", icon: "HelpCircle" },
+    { id: 4, title: "État de l'art", desc: "Comparer les articles selon des dimensions critiques (méthodes, forces, limites).", icon: "BookOpen" },
+    { id: 5, title: "Hypothèses de Recherche", desc: "Vérifier la clarté et la testabilité.", icon: "Target" },
+    { id: 6, title: "Méthodologie", desc: "Décrire exactement les étapes pour assurer la reproductibilité.", icon: "Settings" },
+    { id: 7, title: "Résultats", desc: "Organiser les observations sans les commenter prématurément.", icon: "BarChart2" },
+    { id: 8, title: "Discussion", desc: "Expliquer la signification et l'intégration dans le champ scientifique.", icon: "MessageCircle" },
+    { id: 9, title: "Limites et Perspectives", desc: "Forcer une réflexion honnête sur les faiblesses des travaux.", icon: "AlertTriangle" },
+    { id: 10, title: "Impact et Innovation", desc: "Justifier en quoi l'article fait évoluer la qualité de la recherche.", icon: "TrendingUp" },
+    { id: 11, title: "Citations et Références", desc: "Assurer la rigueur et éviter les fausses références.", icon: "Link" },
+    { id: 12, title: "Choix de la Revue", desc: "Orienter vers des journaux prestigieux adaptés (ex: Q1/Q2).", icon: "Award" },
+  ];
+
+  const [activePoint, setActivePoint] = useState(1);
+  const [notes, setNotes] = useState({});
+
+  const handleNoteChange = (pointId, value) => {
+    setNotes(prev => ({ ...prev, [pointId]: value }));
+  };
+
+  return (
+    <section className="scroll-mt-24 mb-24 mt-8 animate-in fade-in duration-500">
+      <div className="mb-10 text-center md:text-left">
+        <h2 className="text-3xl font-bold text-slate-800 flex items-center justify-center md:justify-start gap-2">
+          <BookOpen className="w-8 h-8 text-teal-600" />
+          Guide de Structuration en 12 Points
+        </h2>
+        <p className="mt-4 text-slate-600 max-w-4xl text-lg">
+          Une interface où chaque point est une étape de réflexion guidée pour structurer votre article de manière optimale.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <div className="md:col-span-1 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+          <div className="p-4 bg-teal-50 border-b border-teal-100">
+            <h3 className="font-bold text-teal-900">Les 12 Étapes</h3>
+          </div>
+          <div className="flex flex-col max-h-[600px] overflow-y-auto">
+            {points.map(point => (
+              <button
+                key={point.id}
+                onClick={() => setActivePoint(point.id)}
+                className={`p-3 text-left text-sm font-medium border-b border-slate-100 transition-colors ${activePoint === point.id ? 'bg-teal-600 text-white' : 'text-slate-600 hover:bg-slate-50'}`}
+              >
+                {point.id}. {point.title}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="md:col-span-3">
+          <Card className="p-8 min-h-[400px]">
+            {points.map(point => point.id === activePoint && (
+              <div key={point.id} className="animate-in fade-in slide-in-from-right-4 duration-300">
+                <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-teal-100 text-teal-700 mb-6 font-black text-xl">
+                  {point.id}
+                </div>
+                <h3 className="text-2xl font-bold text-slate-800 mb-4">{point.title}</h3>
+                <p className="text-slate-600 mb-8 p-4 bg-slate-50 rounded-lg border border-slate-100 italic">
+                  {point.desc}
+                </p>
+
+                <div className="space-y-4">
+                  <label className="block text-sm font-bold text-slate-700">Votre contenu / Notes de réflexion :</label>
+                  <textarea
+                    value={notes[point.id] || ""}
+                    onChange={(e) => handleNoteChange(point.id, e.target.value)}
+                    className="w-full p-4 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none resize-none h-48 text-sm"
+                    placeholder="Commencez à rédiger ou prenez des notes ici..."
+                  ></textarea>
+                </div>
+
+                <div className="mt-8 flex justify-between">
+                  <button
+                    onClick={() => setActivePoint(Math.max(1, activePoint - 1))}
+                    disabled={activePoint === 1}
+                    className="px-4 py-2 bg-slate-100 text-slate-600 rounded-lg font-bold hover:bg-slate-200 disabled:opacity-50"
+                  >
+                    Précédent
+                  </button>
+                  <button
+                    onClick={() => setActivePoint(Math.min(12, activePoint + 1))}
+                    disabled={activePoint === 12}
+                    className="px-6 py-2 bg-teal-600 text-white rounded-lg font-bold hover:bg-teal-700 disabled:opacity-50"
+                  >
+                    Suivant
+                  </button>
+                </div>
+              </div>
+            ))}
+          </Card>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+// --- NOUVEAU MODULE: REVUE DE LITTÉRATURE (NON-GÉNÉRATIF) ---
+const LiteratureReviewAssistant = () => {
+  const [entries, setEntries] = useState([
+    { id: 1, authorYear: "Dupont et al., 2022", method: "Essai clinique randomisé", limits: "Échantillon faible (n=45)", extraction: "L'outil X réduit le temps de 20%", justification: "" }
+  ]);
+
+  const handleAddEntry = () => {
+    const newId = entries.length > 0 ? Math.max(...entries.map(e => e.id)) + 1 : 1;
+    setEntries([...entries, { id: newId, authorYear: "", method: "", limits: "", extraction: "", justification: "" }]);
+  };
+
+  const handleUpdateEntry = (id, field, value) => {
+    setEntries(entries.map(e => e.id === id ? { ...e, [field]: value } : e));
+  };
+
+  const handleDeleteEntry = (id) => {
+    setEntries(entries.filter(e => e.id !== id));
+  };
+
+  return (
+    <section className="scroll-mt-24 mb-24 mt-8 animate-in fade-in duration-500">
+      <div className="mb-10 text-center md:text-left">
+        <h2 className="text-3xl font-bold text-slate-800 flex items-center justify-center md:justify-start gap-2">
+          <FileText className="w-8 h-8 text-blue-600" />
+          Assistant de Revue de Littérature
+        </h2>
+        <p className="mt-4 text-slate-600 max-w-4xl text-lg">
+          Matrice de synthèse (non-générative). Remplissez la matrice et justifiez chaque argument extrait par l'IA pour valider votre compréhension.
+        </p>
+      </div>
+
+      <Card className="overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm text-left text-slate-600">
+            <thead className="text-xs text-slate-700 uppercase bg-slate-100">
+              <tr>
+                <th className="px-4 py-3 min-w-[150px]">Auteur & Année</th>
+                <th className="px-4 py-3 min-w-[150px]">Méthodologie</th>
+                <th className="px-4 py-3 min-w-[150px]">Limites & Biais</th>
+                <th className="px-4 py-3 min-w-[200px]">Argument Extrait (par IA)</th>
+                <th className="px-4 py-3 min-w-[250px] bg-blue-50 border-b-2 border-blue-200">Justification (Preuve d'Agentivité) *Requis*</th>
+                <th className="px-4 py-3 w-[50px]">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {entries.map(entry => (
+                <tr key={entry.id} className="border-b hover:bg-slate-50">
+                  <td className="px-4 py-2">
+                    <input type="text" value={entry.authorYear} onChange={(e) => handleUpdateEntry(entry.id, 'authorYear', e.target.value)} placeholder="Auteur, Année" className="w-full p-2 border border-slate-200 rounded outline-none focus:border-blue-500" />
+                  </td>
+                  <td className="px-4 py-2">
+                    <input type="text" value={entry.method} onChange={(e) => handleUpdateEntry(entry.id, 'method', e.target.value)} placeholder="ex: Cohorte rétrospective" className="w-full p-2 border border-slate-200 rounded outline-none focus:border-blue-500" />
+                  </td>
+                  <td className="px-4 py-2">
+                    <input type="text" value={entry.limits} onChange={(e) => handleUpdateEntry(entry.id, 'limits', e.target.value)} placeholder="Limites de l'étude" className="w-full p-2 border border-slate-200 rounded outline-none focus:border-blue-500" />
+                  </td>
+                  <td className="px-4 py-2">
+                    <textarea value={entry.extraction} onChange={(e) => handleUpdateEntry(entry.id, 'extraction', e.target.value)} placeholder="Données extraites..." className="w-full p-2 border border-slate-200 rounded outline-none focus:border-blue-500 resize-none h-16 bg-slate-50" readOnly></textarea>
+                  </td>
+                  <td className="px-4 py-2 bg-blue-50/30">
+                    <textarea value={entry.justification} onChange={(e) => handleUpdateEntry(entry.id, 'justification', e.target.value)} placeholder="Comment cet argument s'intègre-t-il dans votre réflexion ?" className="w-full p-2 border border-blue-200 rounded outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 resize-none h-16 bg-white"></textarea>
+                  </td>
+                  <td className="px-4 py-2 text-center">
+                    <button onClick={() => handleDeleteEntry(entry.id)} className="text-slate-400 hover:text-rose-600 transition-colors">
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="p-4 bg-slate-50 border-t border-slate-200 flex justify-between items-center">
+          <button onClick={handleAddEntry} className="px-4 py-2 bg-white border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-100 flex items-center gap-2 text-sm font-bold shadow-sm">
+            <Plus className="w-4 h-4" /> Ajouter un article
+          </button>
+
+          <div className="flex gap-2">
+             <button className="px-4 py-2 bg-slate-800 text-white rounded-lg hover:bg-slate-700 text-sm font-bold shadow-sm flex items-center gap-2">
+               Exporter la Matrice
+             </button>
+          </div>
+        </div>
+      </Card>
+    </section>
+  );
+};
+
+// --- NOUVEAU MODULE: AUDIT DE QUALITÉ ---
+const QualityAudit = () => {
+  const [draft, setDraft] = useState("");
+  const [isAuditing, setIsAuditing] = useState(false);
+  const [feedback, setFeedback] = useState(null);
+
+  const handleAudit = (e) => {
+    e.preventDefault();
+    if (!draft.trim()) return;
+    setIsAuditing(true);
+
+    // Simulate AI audit
+    setTimeout(() => {
+      setFeedback({
+        score: 72,
+        issues: [
+          { type: 'structure', text: "La section Méthodes manque de détails sur le calcul de la taille de l'échantillon." },
+          { type: 'clarity', text: "Le paragraphe 2 de l'introduction est trop long (plus de 150 mots). Envisagez de le scinder pour une meilleure lisibilité." },
+          { type: 'impact', text: "L'innovation n'est pas clairement énoncée dans le résumé. Utilisez des mots-clés forts dès les premières lignes." }
+        ],
+        adaptations: [
+          { audience: "Décideurs", text: "Ce projet réduit les coûts d'hospitalisation de 15% en optimisant le triage aux urgences grâce à un algorithme prédictif." },
+          { audience: "Grand public", text: "Nous avons créé un outil intelligent qui aide les médecins à s'occuper plus vite des patients aux urgences, ce qui évite les longues attentes." }
+        ]
+      });
+      setIsAuditing(false);
+    }, 1500);
+  };
+
+  return (
+    <section className="scroll-mt-24 mb-24 mt-8 animate-in fade-in duration-500">
+      <div className="mb-10 text-center md:text-left">
+        <h2 className="text-3xl font-bold text-slate-800 flex items-center justify-center md:justify-start gap-2">
+          <ShieldAlert className="w-8 h-8 text-purple-600" />
+          Audit de Rigueur et Qualité
+        </h2>
+        <p className="mt-4 text-slate-600 max-w-4xl text-lg">
+          Vérifiez la rigueur de vos travaux avant soumission et adaptez votre discours à différentes audiences sans perdre le fond scientifique.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div>
+          <Card className="p-6 h-full">
+            <h3 className="font-bold text-slate-800 mb-4 flex items-center gap-2">
+              <FileText className="w-5 h-5 text-purple-600" />
+              Soumettre un brouillon (Abstract ou Introduction)
+            </h3>
+            <form onSubmit={handleAudit} className="flex flex-col h-[calc(100%-2rem)]">
+              <textarea
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+                placeholder="Collez votre texte ici pour un audit de qualité..."
+                className="flex-1 w-full p-4 border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none resize-none mb-4 text-sm"
+              ></textarea>
+              <button
+                type="submit"
+                disabled={!draft.trim() || isAuditing}
+                className="w-full py-3 bg-purple-700 text-white rounded-lg font-bold hover:bg-purple-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center gap-2"
+              >
+                {isAuditing ? <Loader2 className="w-5 h-5 animate-spin" /> : <ShieldAlert className="w-5 h-5" />}
+                {isAuditing ? "Analyse en cours..." : "Lancer l'Audit"}
+              </button>
+            </form>
+          </Card>
+        </div>
+
+        <div>
+          {feedback ? (
+            <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4">
+              <Card className="p-6 border-t-4 border-t-purple-500">
+                <div className="flex justify-between items-center mb-6">
+                  <h3 className="font-bold text-slate-800">Score de Rigueur (Estimation)</h3>
+                  <div className={`text-2xl font-black ${feedback.score > 80 ? 'text-emerald-600' : feedback.score > 60 ? 'text-amber-500' : 'text-rose-600'}`}>
+                    {feedback.score}/100
+                  </div>
+                </div>
+
+                <div className="space-y-3 mb-6">
+                  <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider">Points d'amélioration</h4>
+                  {feedback.issues.map((issue, idx) => (
+                    <div key={idx} className="flex gap-3 p-3 bg-slate-50 rounded-lg border border-slate-100 text-sm">
+                      <AlertCircle className={`w-5 h-5 shrink-0 ${issue.type === 'structure' ? 'text-rose-500' : issue.type === 'clarity' ? 'text-blue-500' : 'text-amber-500'}`} />
+                      <p className="text-slate-700">{issue.text}</p>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="space-y-3">
+                  <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider border-t pt-4">Adaptation d'Audience</h4>
+                  {feedback.adaptations.map((adapt, idx) => (
+                    <div key={idx} className="p-3 bg-purple-50 rounded-lg border border-purple-100 text-sm">
+                      <span className="inline-block px-2 py-1 bg-purple-200 text-purple-800 rounded text-xs font-bold mb-2">{adapt.audience}</span>
+                      <p className="text-purple-900 italic">"{adapt.text}"</p>
+                    </div>
+                  ))}
+                </div>
+              </Card>
+            </div>
+          ) : (
+            <div className="h-full flex items-center justify-center p-8 bg-slate-100 rounded-xl border border-dashed border-slate-300 text-slate-400 text-center">
+              <p>Soumettez un texte pour obtenir un audit détaillé et des suggestions d'adaptation d'audience.</p>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+};
+
 // --- RECOMMANDATIONS ---
 const Recommandations = () => {
   return (
@@ -762,6 +1149,7 @@ export default function App() {
   const [activeSectionId, setActiveSectionId] = useState(null);
   const [dbReady, setDbReady] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [activeModule, setActiveModule] = useState('dossier'); // 'dossier', 'structuration', 'innovation', 'literature', 'audit'
 
   // Initialisation Database Supabase
   useEffect(() => {
@@ -771,7 +1159,18 @@ export default function App() {
         if (savedSession) {
           const email = savedSession;
           setUser({ email: email, displayName: 'Dr. Sonia NAIJA' });
-          await loadUserDossier(email);
+          try {
+            const { data: remoteData } = await supabase.from('dossiers').select('data').eq('email', email).single();
+            if (remoteData && remoteData.data) {
+              setData(migrateData(remoteData.data));
+            } else {
+              setData(INITIAL_DATA);
+              await supabase.from('dossiers').insert({ email, data: INITIAL_DATA });
+            }
+          } catch {
+            console.log('Mode Hors-ligne (ou Supabase non créé) utilisé temporairement');
+            setData(INITIAL_DATA);
+          }
         }
         setDbReady(true);
       } catch (err) {
@@ -806,14 +1205,14 @@ export default function App() {
 
   const loadUserDossier = async (email) => {
     try {
-      const { data: remoteData, error } = await supabase.from('dossiers').select('data').eq('email', email).single();
+      const { data: remoteData } = await supabase.from('dossiers').select('data').eq('email', email).single();
       if (remoteData && remoteData.data) {
         setData(migrateData(remoteData.data));
       } else {
         setData(INITIAL_DATA);
         await supabase.from('dossiers').insert({ email, data: INITIAL_DATA });
       }
-    } catch(err) {
+    } catch {
       console.log('Mode Hors-ligne (ou Supabase non créé) utilisé temporairement');
       setData(INITIAL_DATA);
     }
@@ -974,7 +1373,7 @@ export default function App() {
     return { total, completed, inProgress, missing, progress };
   }, [data]);
 
-  if (!dbReady) return <div className="h-screen bg-slate-50 flex items-center justify-center"><Loader2 className="w-12 h-12 text-blue-900 animate-spin" /><p className="ml-3 font-semibold text-blue-900">Connexion Cloud / Supabase...</p></div>;
+  if (!dbReady) return <div className="h-screen bg-slate-50 flex items-center justify-center"><Loader2 className="w-12 h-12 text-indigo-900 animate-spin" /><p className="ml-3 font-semibold text-indigo-900">Connexion Cloud / Supabase...</p></div>;
   if (!user || !data) return <AuthScreen onLoginSuccess={handleLogin} />;
 
   const activeSectionData = data.sections.find(s => s.id === activeSectionId);
@@ -983,51 +1382,50 @@ export default function App() {
     <>
       <div className="min-h-screen bg-slate-50 font-sans text-slate-800 print:hidden pb-16">
         {/* HEADER */}
-        <header className="bg-blue-950 text-white shadow-lg sticky top-0 z-20">
+        <header className="bg-indigo-950 text-white shadow-lg sticky top-0 z-20">
           <div className="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8 flex justify-between items-center gap-4">
-            <div className="flex items-center space-x-3 cursor-pointer" onClick={() => setActiveSectionId(null)}>
+            <div className="flex items-center space-x-3 cursor-pointer" onClick={() => { setActiveModule('dossier'); setActiveSectionId(null); }}>
               <div className="bg-white/10 p-2 rounded-lg relative overflow-hidden group">
-                <div className="absolute inset-0 bg-blue-400 opacity-0 group-hover:opacity-20 transition-opacity"></div>
-                <Award className="w-6 h-6 text-blue-200" />
+                <div className="absolute inset-0 bg-indigo-400 opacity-0 group-hover:opacity-20 transition-opacity"></div>
+                <BrainCircuit className="w-6 h-6 text-indigo-200" />
               </div>
               <div>
-                <h1 className="text-lg md:text-xl font-bold tracking-wide">Dossier Candidature</h1>
-                <p className="text-[10px] text-blue-300 uppercase tracking-widest font-semibold mt-0.5">Professorat Médecine</p>
+                <h1 className="text-lg md:text-xl font-bold tracking-wide">Res-Innov</h1>
+                <p className="text-[10px] text-indigo-300 uppercase tracking-widest font-semibold mt-0.5">Espace Chercheur</p>
               </div>
             </div>
 
             {/* Menu Hamburger Bouton Mode Mobile */}
             <div className="lg:hidden">
-              <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} className="p-2 bg-blue-900 rounded-lg text-white">
+              <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} className="p-2 bg-indigo-900 rounded-lg text-white">
                 <Menu className="w-6 h-6" />
               </button>
             </div>
 
-            {!activeSectionId && (
-              <div className="hidden lg:flex items-center space-x-1">
-                <a href="#grille" className="px-3 py-2 rounded-md text-sm font-medium text-blue-200 hover:text-white hover:bg-white/10 transition-all">Grille JORT</a>
-                <a href="#simulateur" className="px-3 py-2 rounded-md text-sm font-medium text-blue-200 hover:text-white hover:bg-white/10 transition-all">Simulateur</a>
-                <a href="#plan" className="px-3 py-2 rounded-md text-sm font-medium text-blue-200 hover:text-white hover:bg-white/10 transition-all">Plan d'Action</a>
-                <a href="#conseils" className="px-3 py-2 rounded-md text-sm font-medium text-blue-200 hover:text-white hover:bg-white/10 transition-all">Recommandations</a>
-              </div>
-            )}
+            <div className="hidden lg:flex items-center space-x-1">
+              <button onClick={() => {setActiveModule('dossier'); setActiveSectionId(null)}} className={`px-3 py-2 rounded-md text-sm font-medium transition-all ${activeModule === 'dossier' ? 'bg-white/20 text-white' : 'text-indigo-200 hover:text-white hover:bg-white/10'}`}>Dossier JORT</button>
+              <button onClick={() => {setActiveModule('structuration'); setActiveSectionId(null)}} className={`px-3 py-2 rounded-md text-sm font-medium transition-all ${activeModule === 'structuration' ? 'bg-white/20 text-white' : 'text-indigo-200 hover:text-white hover:bg-white/10'}`}>12 Points</button>
+              <button onClick={() => {setActiveModule('innovation'); setActiveSectionId(null)}} className={`px-3 py-2 rounded-md text-sm font-medium transition-all ${activeModule === 'innovation' ? 'bg-white/20 text-white' : 'text-indigo-200 hover:text-white hover:bg-white/10'}`}>Innovation</button>
+              <button onClick={() => {setActiveModule('literature'); setActiveSectionId(null)}} className={`px-3 py-2 rounded-md text-sm font-medium transition-all ${activeModule === 'literature' ? 'bg-white/20 text-white' : 'text-indigo-200 hover:text-white hover:bg-white/10'}`}>Revue IA</button>
+              <button onClick={() => {setActiveModule('audit'); setActiveSectionId(null)}} className={`px-3 py-2 rounded-md text-sm font-medium transition-all ${activeModule === 'audit' ? 'bg-white/20 text-white' : 'text-indigo-200 hover:text-white hover:bg-white/10'}`}>Audit Qualité</button>
+            </div>
 
             <div className="hidden lg:flex items-center gap-4">
               <button onClick={handlePrint} className="flex px-4 py-2 bg-indigo-700 text-white rounded-md text-sm font-bold hover:bg-indigo-600 items-center gap-2 shadow-sm transition-colors border border-indigo-500">
                 <Printer className="w-4 h-4" />
                 Dossier Officiel (PDF)
               </button>
-              <div className="text-right ml-4 border-l border-blue-800 pl-4">
+              <div className="text-right ml-4 border-l border-indigo-800 pl-4">
                 <div className="text-sm font-bold text-white mb-0.5 flex items-center justify-end gap-2">
-                  <UserCircle className="w-4 h-4 text-blue-300" />
+                  <UserCircle className="w-4 h-4 text-indigo-300" />
                   {user.displayName}
                 </div>
-                <div className="flex items-center gap-2 justify-end text-xs text-blue-200">
+                <div className="flex items-center gap-2 justify-end text-xs text-indigo-200">
                   <span className={`w-2 h-2 rounded-full ${stats.progress === 100 ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]' : 'bg-amber-400 animate-pulse'}`}></span>
                   {stats.progress === 100 ? 'Complet' : 'En cours'}
                 </div>
               </div>
-              <button onClick={handleLogout} className="p-2 ml-2 bg-blue-900 rounded-lg hover:bg-rose-900 border border-blue-800 hover:border-rose-800 transition-colors text-blue-200" title="Déconnecter et fermer le dossier local">
+              <button onClick={handleLogout} className="p-2 ml-2 bg-indigo-900 rounded-lg hover:bg-rose-900 border border-indigo-800 hover:border-rose-800 transition-colors text-indigo-200" title="Déconnecter et fermer le dossier local">
                 <LogOut className="w-4 h-4" />
               </button>
             </div>
@@ -1035,14 +1433,15 @@ export default function App() {
           
           {/* Menu Mobile Rétractable */}
           {isMobileMenuOpen && (
-            <div className="lg:hidden border-t border-blue-800 bg-blue-900 px-4 py-4 space-y-4 animate-in fade-in slide-in-from-top-4">
+            <div className="lg:hidden border-t border-indigo-800 bg-indigo-900 px-4 py-4 space-y-4 animate-in fade-in slide-in-from-top-4">
               <div className="grid grid-cols-2 gap-2 text-center text-sm">
-                 <a onClick={() => setIsMobileMenuOpen(false)} href="#grille" className="p-3 rounded-md bg-white/5 font-medium text-blue-100 hover:text-white hover:bg-white/10">Grille JORT</a>
-                 <a onClick={() => setIsMobileMenuOpen(false)} href="#simulateur" className="p-3 rounded-md bg-white/5 font-medium text-blue-100 hover:text-white hover:bg-white/10">Simulateur</a>
-                 <a onClick={() => setIsMobileMenuOpen(false)} href="#plan" className="p-3 rounded-md bg-white/5 font-medium text-blue-100 hover:text-white hover:bg-white/10">Plan d'Action</a>
-                 <a onClick={() => setIsMobileMenuOpen(false)} href="#conseils" className="p-3 rounded-md bg-white/5 font-medium text-blue-100 hover:text-white hover:bg-white/10">Recommandations</a>
+                 <button onClick={() => {setActiveModule('dossier'); setActiveSectionId(null); setIsMobileMenuOpen(false);}} className="p-3 rounded-md bg-white/5 font-medium text-indigo-100 hover:text-white hover:bg-white/10">Dossier JORT</button>
+                 <button onClick={() => {setActiveModule('structuration'); setActiveSectionId(null); setIsMobileMenuOpen(false);}} className="p-3 rounded-md bg-white/5 font-medium text-indigo-100 hover:text-white hover:bg-white/10">12 Points</button>
+                 <button onClick={() => {setActiveModule('innovation'); setActiveSectionId(null); setIsMobileMenuOpen(false);}} className="p-3 rounded-md bg-white/5 font-medium text-indigo-100 hover:text-white hover:bg-white/10">Innovation</button>
+                 <button onClick={() => {setActiveModule('literature'); setActiveSectionId(null); setIsMobileMenuOpen(false);}} className="p-3 rounded-md bg-white/5 font-medium text-indigo-100 hover:text-white hover:bg-white/10">Revue IA</button>
+                 <button onClick={() => {setActiveModule('audit'); setActiveSectionId(null); setIsMobileMenuOpen(false);}} className="p-3 rounded-md bg-white/5 font-medium text-indigo-100 hover:text-white hover:bg-white/10 col-span-2">Audit Qualité</button>
               </div>
-              <div className="flex flex-col gap-3 pt-4 border-t border-blue-800/50">
+              <div className="flex flex-col gap-3 pt-4 border-t border-indigo-800/50">
                  <button onClick={handlePrint} className="w-full flex justify-center px-4 py-3 bg-indigo-700 text-white rounded-md text-sm font-bold hover:bg-indigo-600 items-center gap-2">
                     <Printer className="w-4 h-4" />
                     Télécharger PDF
@@ -1058,18 +1457,24 @@ export default function App() {
 
         <main className="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
 
-          {activeSectionId ? (
-            <SectionDetail
-              section={activeSectionData}
-              onBack={() => setActiveSectionId(null)}
-              onUpdateStatus={handleUpdateStatus}
-              onAddItem={handleAddItem}
-              onDeleteItem={handleDeleteItem}
-              onFileUpload={handleFileUpload}
-              onRemoveFile={handleRemoveFile}
-            />
-          ) : (
-            <div className="space-y-8 animate-in fade-in duration-500">
+          {activeModule === 'innovation' && <InnovationModule />}
+          {activeModule === 'structuration' && <StructurationGuide />}
+          {activeModule === 'literature' && <LiteratureReviewAssistant />}
+          {activeModule === 'audit' && <QualityAudit />}
+
+          {activeModule === 'dossier' && (
+            activeSectionId ? (
+              <SectionDetail
+                section={activeSectionData}
+                onBack={() => setActiveSectionId(null)}
+                onUpdateStatus={handleUpdateStatus}
+                onAddItem={handleAddItem}
+                onDeleteItem={handleDeleteItem}
+                onFileUpload={handleFileUpload}
+                onRemoveFile={handleRemoveFile}
+              />
+            ) : (
+              <div className="space-y-8 animate-in fade-in duration-500">
 
               <CoachingEngine data={data} />
 
@@ -1178,11 +1583,12 @@ export default function App() {
                 </div>
               </section>
 
-              <Simulateur />
-              <PlanAction />
-              <Recommandations />
+                <Simulateur />
+                <PlanAction />
+                <Recommandations />
 
-            </div>
+              </div>
+            )
           )}
         </main>
       </div>
