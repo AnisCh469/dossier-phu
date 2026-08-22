@@ -1191,7 +1191,7 @@ export default function App() {
               await supabase.from('dossiers').insert({ email, data: INITIAL_DATA });
             }
           } catch {
-            console.log('Mode Hors-ligne (ou Supabase non créé) utilisé temporairement');
+            console.warn('Mode Hors-ligne (ou Supabase non créé) utilisé temporairement');
             setData(INITIAL_DATA);
           }
         }
@@ -1214,7 +1214,7 @@ export default function App() {
         await supabase.from('dossiers').insert({ email, data: INITIAL_DATA });
       }
     } catch {
-      console.log('Mode Hors-ligne (ou Supabase non créé) utilisé temporairement');
+      console.warn('Mode Hors-ligne (ou Supabase non créé) utilisé temporairement');
       setData(INITIAL_DATA);
     }
   };
