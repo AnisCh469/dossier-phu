@@ -278,6 +278,7 @@ const SectionDetail = ({ section, onBack, onUpdateStatus, onAddItem, onDeleteIte
     <div key={item.id} className="p-4 flex flex-col md:flex-row md:items-center justify-between hover:bg-slate-50 transition-colors group gap-4 border-b border-slate-100 last:border-0">
       <div className="flex items-start md:items-center gap-4 flex-1 pr-4">
         <button
+          aria-label={`Mettre à jour le statut: ${item.label}`}
           onClick={() => onUpdateStatus(section.id, item.id, nextStatus(item.status))}
           className="focus:outline-none transform active:scale-95 transition-transform shrink-0 mt-1 md:mt-0"
         >
@@ -314,12 +315,12 @@ const SectionDetail = ({ section, onBack, onUpdateStatus, onAddItem, onDeleteIte
               className="text-xs text-blue-700 font-medium truncate cursor-pointer hover:underline hover:text-blue-900"
               title="Cliquer pour télécharger"
             >{item.file.name}</a>
-            <button onClick={() => onRemoveFile(section.id, item.id)} className="p-1 ml-1 rounded hover:bg-rose-100 text-slate-400 hover:text-rose-600 transition-colors shrink-0">
+            <button aria-label="Supprimer le fichier" onClick={() => onRemoveFile(section.id, item.id)} className="p-1 ml-1 rounded hover:bg-rose-100 text-slate-400 hover:text-rose-600 transition-colors shrink-0">
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
         )}
-        <button onClick={() => onDeleteItem(section.id, item.id)} className="p-2 ml-1 text-slate-300 hover:text-rose-500 hover:bg-rose-50 rounded-md transition-all" title="Supprimer">
+        <button aria-label="Supprimer l'élément" onClick={() => onDeleteItem(section.id, item.id)} className="p-2 ml-1 text-slate-300 hover:text-rose-500 hover:bg-rose-50 rounded-md transition-all" title="Supprimer">
           <Trash2 className="w-4 h-4" />
         </button>
       </div>
@@ -330,7 +331,7 @@ const SectionDetail = ({ section, onBack, onUpdateStatus, onAddItem, onDeleteIte
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-300 pb-12">
       {/* Header */}
       <div className="flex items-center space-x-4 mb-6">
-        <button onClick={onBack} className="p-2 rounded-full hover:bg-slate-200 text-slate-500 transition-colors bg-white border border-slate-200 shadow-sm">
+        <button aria-label="Retourner en arrière" onClick={onBack} className="p-2 rounded-full hover:bg-slate-200 text-slate-500 transition-colors bg-white border border-slate-200 shadow-sm">
           <ArrowLeft className="w-6 h-6 text-blue-900" />
         </button>
         <div>
@@ -456,17 +457,17 @@ const AuthScreen = ({ onLoginSuccess }) => {
         <div className="p-8 relative z-10">
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label className="block text-sm font-bold text-slate-700 mb-1">Email (Chercheur)</label>
+              <label htmlFor="email" className="block text-sm font-bold text-slate-700 mb-1">Email (Chercheur)</label>
               <input
-                type="email" required placeholder="chercheur@universite.edu"
+                id="email" type="email" required placeholder="chercheur@universite.edu"
                 className="w-full px-4 py-3 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500 transition-all font-medium text-slate-800 placeholder-slate-400"
                 value={email} onChange={(e) => setEmail(e.target.value)}
               />
             </div>
             <div>
-              <label className="block text-sm font-bold text-slate-700 mb-1">Mot de passe</label>
+              <label htmlFor="password" className="block text-sm font-bold text-slate-700 mb-1">Mot de passe</label>
               <input
-                type="password" required placeholder="••••••••"
+                id="password" type="password" required placeholder="••••••••"
                 className="w-full px-4 py-3 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
                 value={password} onChange={(e) => setPassword(e.target.value)}
               />
@@ -959,7 +960,7 @@ const LiteratureReviewAssistant = () => {
                     <textarea value={entry.justification} onChange={(e) => handleUpdateEntry(entry.id, 'justification', e.target.value)} placeholder="Comment cet argument s'intègre-t-il dans votre réflexion ?" className="w-full p-2 border border-blue-200 rounded outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 resize-none h-16 bg-white"></textarea>
                   </td>
                   <td className="px-4 py-2 text-center">
-                    <button onClick={() => handleDeleteEntry(entry.id)} className="text-slate-400 hover:text-rose-600 transition-colors">
+                    <button aria-label="Supprimer cet article" onClick={() => handleDeleteEntry(entry.id)} className="text-slate-400 hover:text-rose-600 transition-colors">
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </td>
@@ -1151,6 +1152,28 @@ export default function App() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [activeModule, setActiveModule] = useState('dossier'); // 'dossier', 'structuration', 'innovation', 'literature', 'audit'
 
+  // Migrates old saved data to include new fields (categories, item.category)
+  function migrateData(saved) {
+    const migrated = { ...saved };
+    migrated.sections = saved.sections.map(savedSection => {
+      const template = INITIAL_DATA.sections.find(s => s.id === savedSection.id);
+      if (!template) return savedSection;
+      // Inject categories from template if missing
+      const withCats = savedSection.categories ? savedSection : { ...savedSection, categories: template.categories };
+      // Inject category per item from template if missing
+      const withItemCats = {
+        ...withCats,
+        items: withCats.items.map(item => {
+          if (item.category) return item;
+          const tItem = template.items.find(ti => ti.id === item.id);
+          return tItem ? { ...item, category: tItem.category } : item;
+        })
+      };
+      return withItemCats;
+    });
+    return migrated;
+  }
+
   // Initialisation Database Supabase
   useEffect(() => {
     const initDB = async () => {
@@ -1180,28 +1203,6 @@ export default function App() {
     };
     initDB();
   }, []);
-
-  // Migrates old saved data to include new fields (categories, item.category)
-  const migrateData = (saved) => {
-    const migrated = { ...saved };
-    migrated.sections = saved.sections.map(savedSection => {
-      const template = INITIAL_DATA.sections.find(s => s.id === savedSection.id);
-      if (!template) return savedSection;
-      // Inject categories from template if missing
-      const withCats = savedSection.categories ? savedSection : { ...savedSection, categories: template.categories };
-      // Inject category per item from template if missing
-      const withItemCats = {
-        ...withCats,
-        items: withCats.items.map(item => {
-          if (item.category) return item;
-          const tItem = template.items.find(ti => ti.id === item.id);
-          return tItem ? { ...item, category: tItem.category } : item;
-        })
-      };
-      return withItemCats;
-    });
-    return migrated;
-  };
 
   const loadUserDossier = async (email) => {
     try {
@@ -1397,7 +1398,7 @@ export default function App() {
 
             {/* Menu Hamburger Bouton Mode Mobile */}
             <div className="lg:hidden">
-              <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} className="p-2 bg-indigo-900 rounded-lg text-white">
+              <button aria-label="Ouvrir le menu" onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} className="p-2 bg-indigo-900 rounded-lg text-white">
                 <Menu className="w-6 h-6" />
               </button>
             </div>
@@ -1425,7 +1426,7 @@ export default function App() {
                   {stats.progress === 100 ? 'Complet' : 'En cours'}
                 </div>
               </div>
-              <button onClick={handleLogout} className="p-2 ml-2 bg-indigo-900 rounded-lg hover:bg-rose-900 border border-indigo-800 hover:border-rose-800 transition-colors text-indigo-200" title="Déconnecter et fermer le dossier local">
+              <button aria-label="Se déconnecter" onClick={handleLogout} className="p-2 ml-2 bg-indigo-900 rounded-lg hover:bg-rose-900 border border-indigo-800 hover:border-rose-800 transition-colors text-indigo-200" title="Déconnecter et fermer le dossier local">
                 <LogOut className="w-4 h-4" />
               </button>
             </div>
