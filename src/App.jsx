@@ -10,7 +10,7 @@ import { supabase } from './supabase';
 
 // --- DONNÉES INITIALES (Grille JORT 2021) ---
 // Baseée sur l'arrêté du 1er juillet 2021
-const INITIAL_DATA = {
+export const INITIAL_DATA = {
   score: {
     total_estimatif: 0,
     target_total: 100,
@@ -1143,6 +1143,25 @@ const Recommandations = () => {
 };
 
 // --- COMPOSANT PRINCIPAL ---
+export function migrateData(saved) {
+    const migrated = { ...saved };
+    migrated.sections = saved.sections.map(savedSection => {
+      const template = INITIAL_DATA.sections.find(s => s.id === savedSection.id);
+      if (!template) return savedSection;
+      const withCats = savedSection.categories ? savedSection : { ...savedSection, categories: template.categories };
+      const withItemCats = {
+        ...withCats,
+        items: withCats.items.map(item => {
+          if (item.category) return item;
+          const tItem = template.items.find(ti => ti.id === item.id);
+          return tItem ? { ...item, category: tItem.category } : item;
+        })
+      };
+      return withItemCats;
+    });
+    return migrated;
+}
+
 export default function App() {
   const [user, setUser] = useState(null);
   const [data, setData] = useState(null);
@@ -1180,28 +1199,6 @@ export default function App() {
     };
     initDB();
   }, []);
-
-  // Migrates old saved data to include new fields (categories, item.category)
-  const migrateData = (saved) => {
-    const migrated = { ...saved };
-    migrated.sections = saved.sections.map(savedSection => {
-      const template = INITIAL_DATA.sections.find(s => s.id === savedSection.id);
-      if (!template) return savedSection;
-      // Inject categories from template if missing
-      const withCats = savedSection.categories ? savedSection : { ...savedSection, categories: template.categories };
-      // Inject category per item from template if missing
-      const withItemCats = {
-        ...withCats,
-        items: withCats.items.map(item => {
-          if (item.category) return item;
-          const tItem = template.items.find(ti => ti.id === item.id);
-          return tItem ? { ...item, category: tItem.category } : item;
-        })
-      };
-      return withItemCats;
-    });
-    return migrated;
-  };
 
   const loadUserDossier = async (email) => {
     try {
