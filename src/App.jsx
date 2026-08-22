@@ -8,6 +8,19 @@ import {
 
 import { supabase } from './supabase';
 
+// Helper to derive a display name from an email address
+const deriveDisplayName = (email) => {
+  if (!email || !email.includes('@')) return 'Utilisateur';
+  const namePart = email.split('@')[0];
+  const cleanName = namePart.replace(/[._\-+]/g, ' ').trim();
+  if (!cleanName) return 'Utilisateur';
+
+  // Capitalize first letter of each word
+  return cleanName.split(' ').map(word =>
+    word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+  ).join(' ');
+};
+
 // --- DONNÉES INITIALES (Grille JORT 2021) ---
 // Baseée sur l'arrêté du 1er juillet 2021
 const INITIAL_DATA = {
@@ -1158,7 +1171,7 @@ export default function App() {
         const savedSession = localStorage.getItem('phu_user_session');
         if (savedSession) {
           const email = savedSession;
-          setUser({ email: email, displayName: 'Dr. Sonia NAIJA' });
+          setUser({ email: email, displayName: deriveDisplayName(email) });
           try {
             const { data: remoteData } = await supabase.from('dossiers').select('data').eq('email', email).single();
             if (remoteData && remoteData.data) {
@@ -1219,7 +1232,7 @@ export default function App() {
   };
 
   const handleLogin = async (email) => {
-    const newUser = { uid: Date.now().toString(), displayName: 'Dr. Sonia NAIJA', email: email };
+    const newUser = { uid: Date.now().toString(), displayName: deriveDisplayName(email), email: email };
     setUser(newUser);
     localStorage.setItem('phu_user_session', email);
     await loadUserDossier(email);
