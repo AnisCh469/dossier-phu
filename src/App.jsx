@@ -457,7 +457,7 @@ const AuthScreen = ({ onLoginSuccess }) => {
         <div className="p-8 relative z-10">
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label htmlFor="email" className="block text-sm font-bold text-slate-700 mb-1">Email (Chercheur)</label>
+              <label htmlFor="email" className="block text-sm font-bold text-slate-700 mb-1">Email (Chercheur) <span className="text-red-500">*</span></label>
               <input
                 id="email" type="email" required placeholder="chercheur@universite.edu"
                 className="w-full px-4 py-3 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500 transition-all font-medium text-slate-800 placeholder-slate-400"
@@ -465,7 +465,7 @@ const AuthScreen = ({ onLoginSuccess }) => {
               />
             </div>
             <div>
-              <label htmlFor="password" className="block text-sm font-bold text-slate-700 mb-1">Mot de passe</label>
+              <label htmlFor="password" className="block text-sm font-bold text-slate-700 mb-1">Mot de passe <span className="text-red-500">*</span></label>
               <input
                 id="password" type="password" required placeholder="••••••••"
                 className="w-full px-4 py-3 border border-slate-300 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
@@ -591,36 +591,36 @@ const Simulateur = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 relative z-10">
         <div className="space-y-6 bg-white/10 p-6 rounded-2xl backdrop-blur-sm">
           <div>
-            <label className="block text-sm font-medium text-blue-100 mb-2">I - Ancienneté dans le grade (8 pts / 4 ans)</label>
-            <input type="range" min="0" max="10" value={exp} className="w-full h-2 bg-blue-300 rounded-lg appearance-none cursor-pointer" onChange={(e) => setExp(parseInt(e.target.value))} />
+            <label htmlFor="sim-exp" className="block text-sm font-medium text-blue-100 mb-2">I - Ancienneté dans le grade (8 pts / 4 ans)</label>
+            <input id="sim-exp" type="range" min="0" max="10" value={exp} className="w-full h-2 bg-blue-300 rounded-lg appearance-none cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-500" onChange={(e) => setExp(parseInt(e.target.value))} />
             <div className="flex justify-between text-xs text-blue-200 mt-1">
               <span>0 an</span><span className="font-bold text-white text-base">{exp} an{exp > 1 ? 's' : ''} ({scoreS1}/20)</span><span>10+ ans</span>
             </div>
           </div>
           <div>
-            <label className="block text-sm font-medium text-blue-100 mb-2">II - Publications (Qualité Scopus / IF) - Max 14 pts</label>
-            <input type="range" step="0.5" min="0" max="14" value={pubsPoints} className="w-full h-2 bg-blue-300 rounded-lg appearance-none cursor-pointer" onChange={(e) => setPubsPoints(parseFloat(e.target.value))} />
+            <label htmlFor="sim-pubs" className="block text-sm font-medium text-blue-100 mb-2">II - Publications (Qualité Scopus / IF) - Max 14 pts</label>
+            <input id="sim-pubs" type="range" step="0.5" min="0" max="14" value={pubsPoints} className="w-full h-2 bg-blue-300 rounded-lg appearance-none cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-500" onChange={(e) => setPubsPoints(parseFloat(e.target.value))} />
             <div className="flex justify-between text-xs text-blue-200 mt-1">
               <span>0 pt</span><span className="font-bold text-white text-base">{pubsPoints}/14 pts</span><span>14 pts</span>
             </div>
           </div>
           <div>
-            <label className="block text-sm font-medium text-blue-100 mb-2">II - Communications (Quanti + Quali) - Max 6 pts</label>
-            <input type="range" step="0.5" min="0" max="6" value={commsPoints} className="w-full h-2 bg-blue-300 rounded-lg appearance-none cursor-pointer" onChange={(e) => setCommsPoints(parseFloat(e.target.value))} />
+            <label htmlFor="sim-comms" className="block text-sm font-medium text-blue-100 mb-2">II - Communications (Quanti + Quali) - Max 6 pts</label>
+            <input id="sim-comms" type="range" step="0.5" min="0" max="6" value={commsPoints} className="w-full h-2 bg-blue-300 rounded-lg appearance-none cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-500" onChange={(e) => setCommsPoints(parseFloat(e.target.value))} />
             <div className="flex justify-between text-xs text-blue-200 mt-1">
               <span>0 pt</span><span className="font-bold text-white text-base">{commsPoints}/6 pts</span><span>6 pts</span>
             </div>
           </div>
           <div>
-            <label className="block text-sm font-medium text-blue-100 mb-2">III - Activités Pédagogiques (Documents, Séminaires...)</label>
-            <input type="range" min="0" max="20" value={pedagoPoints} className="w-full h-2 bg-blue-300 rounded-lg appearance-none cursor-pointer" onChange={(e) => setPedagoPoints(parseInt(e.target.value))} />
+            <label htmlFor="sim-pedago" className="block text-sm font-medium text-blue-100 mb-2">III - Activités Pédagogiques (Documents, Séminaires...)</label>
+            <input id="sim-pedago" type="range" min="0" max="20" value={pedagoPoints} className="w-full h-2 bg-blue-300 rounded-lg appearance-none cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-500" onChange={(e) => setPedagoPoints(parseInt(e.target.value))} />
             <div className="flex justify-between text-xs text-blue-200 mt-1">
               <span>0</span><span className="font-bold text-white text-base">{pedagoPoints}/20 pts</span><span>20 pts</span>
             </div>
           </div>
           <div>
-            <label className="block text-sm font-medium text-blue-100 mb-2">IV - Responsabilités (Doyen, Labo, etc.)</label>
-            <input type="range" min="0" max="20" value={respPoints} className="w-full h-2 bg-blue-300 rounded-lg appearance-none cursor-pointer" onChange={(e) => setRespPoints(parseInt(e.target.value))} />
+            <label htmlFor="sim-resp" className="block text-sm font-medium text-blue-100 mb-2">IV - Responsabilités (Doyen, Labo, etc.)</label>
+            <input id="sim-resp" type="range" min="0" max="20" value={respPoints} className="w-full h-2 bg-blue-300 rounded-lg appearance-none cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-500" onChange={(e) => setRespPoints(parseInt(e.target.value))} />
             <div className="flex justify-between text-xs text-blue-200 mt-1">
               <span>0</span><span className="font-bold text-white text-base">{respPoints}/20 pts</span><span>20 pts</span>
             </div>
@@ -863,8 +863,9 @@ const StructurationGuide = () => {
                 </p>
 
                 <div className="space-y-4">
-                  <label className="block text-sm font-bold text-slate-700">Votre contenu / Notes de réflexion :</label>
+                  <label htmlFor={`note-${point.id}`} className="block text-sm font-bold text-slate-700">Votre contenu / Notes de réflexion :</label>
                   <textarea
+                    id={`note-${point.id}`}
                     value={notes[point.id] || ""}
                     onChange={(e) => handleNoteChange(point.id, e.target.value)}
                     className="w-full p-4 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none resize-none h-48 text-sm"
@@ -945,19 +946,19 @@ const LiteratureReviewAssistant = () => {
               {entries.map(entry => (
                 <tr key={entry.id} className="border-b hover:bg-slate-50">
                   <td className="px-4 py-2">
-                    <input type="text" value={entry.authorYear} onChange={(e) => handleUpdateEntry(entry.id, 'authorYear', e.target.value)} placeholder="Auteur, Année" className="w-full p-2 border border-slate-200 rounded outline-none focus:border-blue-500" />
+                    <input aria-label="Auteur et Année" type="text" value={entry.authorYear} onChange={(e) => handleUpdateEntry(entry.id, 'authorYear', e.target.value)} placeholder="Auteur, Année" className="w-full p-2 border border-slate-200 rounded outline-none focus:border-blue-500" />
                   </td>
                   <td className="px-4 py-2">
-                    <input type="text" value={entry.method} onChange={(e) => handleUpdateEntry(entry.id, 'method', e.target.value)} placeholder="ex: Cohorte rétrospective" className="w-full p-2 border border-slate-200 rounded outline-none focus:border-blue-500" />
+                    <input aria-label="Méthodologie" type="text" value={entry.method} onChange={(e) => handleUpdateEntry(entry.id, 'method', e.target.value)} placeholder="ex: Cohorte rétrospective" className="w-full p-2 border border-slate-200 rounded outline-none focus:border-blue-500" />
                   </td>
                   <td className="px-4 py-2">
-                    <input type="text" value={entry.limits} onChange={(e) => handleUpdateEntry(entry.id, 'limits', e.target.value)} placeholder="Limites de l'étude" className="w-full p-2 border border-slate-200 rounded outline-none focus:border-blue-500" />
+                    <input aria-label="Limites de l'étude" type="text" value={entry.limits} onChange={(e) => handleUpdateEntry(entry.id, 'limits', e.target.value)} placeholder="Limites de l'étude" className="w-full p-2 border border-slate-200 rounded outline-none focus:border-blue-500" />
                   </td>
                   <td className="px-4 py-2">
-                    <textarea value={entry.extraction} onChange={(e) => handleUpdateEntry(entry.id, 'extraction', e.target.value)} placeholder="Données extraites..." className="w-full p-2 border border-slate-200 rounded outline-none focus:border-blue-500 resize-none h-16 bg-slate-50" readOnly></textarea>
+                    <textarea aria-label="Données extraites" value={entry.extraction} onChange={(e) => handleUpdateEntry(entry.id, 'extraction', e.target.value)} placeholder="Données extraites..." className="w-full p-2 border border-slate-200 rounded outline-none focus:border-blue-500 resize-none h-16 bg-slate-50" readOnly></textarea>
                   </td>
                   <td className="px-4 py-2 bg-blue-50/30">
-                    <textarea value={entry.justification} onChange={(e) => handleUpdateEntry(entry.id, 'justification', e.target.value)} placeholder="Comment cet argument s'intègre-t-il dans votre réflexion ?" className="w-full p-2 border border-blue-200 rounded outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 resize-none h-16 bg-white"></textarea>
+                    <textarea aria-label="Justification de l'intégration dans votre réflexion" value={entry.justification} onChange={(e) => handleUpdateEntry(entry.id, 'justification', e.target.value)} placeholder="Comment cet argument s'intègre-t-il dans votre réflexion ?" className="w-full p-2 border border-blue-200 rounded outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 resize-none h-16 bg-white"></textarea>
                   </td>
                   <td className="px-4 py-2 text-center">
                     <button aria-label="Supprimer cet article" onClick={() => handleDeleteEntry(entry.id)} className="text-slate-400 hover:text-rose-600 transition-colors">
@@ -1035,6 +1036,7 @@ const QualityAudit = () => {
             </h3>
             <form onSubmit={handleAudit} className="flex flex-col h-[calc(100%-2rem)]">
               <textarea
+                aria-label="Texte à auditer"
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
                 placeholder="Collez votre texte ici pour un audit de qualité..."
