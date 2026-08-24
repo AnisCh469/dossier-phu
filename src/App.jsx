@@ -280,7 +280,7 @@ const SectionDetail = ({ section, onBack, onUpdateStatus, onAddItem, onDeleteIte
         <button
           aria-label={`Mettre à jour le statut: ${item.label}`}
           onClick={() => onUpdateStatus(section.id, item.id, nextStatus(item.status))}
-          className="focus:outline-none transform active:scale-95 transition-transform shrink-0 mt-1 md:mt-0"
+          className="focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-500 focus-visible:rounded-full outline-none transform active:scale-95 transition-transform shrink-0 mt-1 md:mt-0"
         >
           <Badge status={item.status} />
         </button>
@@ -298,13 +298,13 @@ const SectionDetail = ({ section, onBack, onUpdateStatus, onAddItem, onDeleteIte
       </div>
       <div className="flex items-center gap-2 md:justify-end">
         {!item.file ? (
-          <label className={`cursor-pointer p-2 border rounded-md transition-colors flex items-center gap-2 text-xs font-semibold whitespace-nowrap shadow-sm ${uploadingId === item.id ? 'bg-slate-100 text-slate-500 border-slate-200 cursor-wait' : 'bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100'}`}>
+          <label className={`cursor-pointer p-2 border rounded-md transition-colors flex items-center gap-2 text-xs font-semibold whitespace-nowrap shadow-sm focus-within:ring-2 focus-within:ring-offset-1 focus-within:ring-indigo-500 ${uploadingId === item.id ? 'bg-slate-100 text-slate-500 border-slate-200 cursor-wait' : 'bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100'}`}>
             {uploadingId === item.id ? (
               <><Loader2 className="w-4 h-4 animate-spin text-indigo-500" /><span>Envoi...</span></>
             ) : (
               <><UploadCloud className="w-4 h-4" /><span>Joindre scan (PDF/Img)</span></>
             )}
-            <input type="file" className="hidden" disabled={uploadingId === item.id} onChange={(e) => handleLocalUpload(item.id, e)} accept=".pdf,image/*" />
+            <input type="file" className="sr-only" disabled={uploadingId === item.id} onChange={(e) => handleLocalUpload(item.id, e)} accept=".pdf,image/*" />
           </label>
         ) : (
           <div className="flex items-center bg-slate-100 rounded-md border border-slate-200 px-3 py-1.5 gap-2 max-w-[200px] shadow-sm">
