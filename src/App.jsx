@@ -591,36 +591,36 @@ const Simulateur = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 relative z-10">
         <div className="space-y-6 bg-white/10 p-6 rounded-2xl backdrop-blur-sm">
           <div>
-            <label className="block text-sm font-medium text-blue-100 mb-2">I - Ancienneté dans le grade (8 pts / 4 ans)</label>
-            <input type="range" min="0" max="10" value={exp} className="w-full h-2 bg-blue-300 rounded-lg appearance-none cursor-pointer" onChange={(e) => setExp(parseInt(e.target.value))} />
+            <label htmlFor="exp" className="block text-sm font-medium text-blue-100 mb-2">I - Ancienneté dans le grade (8 pts / 4 ans)</label>
+            <input id="exp" type="range" min="0" max="10" value={exp} className="w-full h-2 bg-blue-300 rounded-lg appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-1 focus:ring-offset-slate-900" onChange={(e) => setExp(parseInt(e.target.value))} />
             <div className="flex justify-between text-xs text-blue-200 mt-1">
               <span>0 an</span><span className="font-bold text-white text-base">{exp} an{exp > 1 ? 's' : ''} ({scoreS1}/20)</span><span>10+ ans</span>
             </div>
           </div>
           <div>
-            <label className="block text-sm font-medium text-blue-100 mb-2">II - Publications (Qualité Scopus / IF) - Max 14 pts</label>
-            <input type="range" step="0.5" min="0" max="14" value={pubsPoints} className="w-full h-2 bg-blue-300 rounded-lg appearance-none cursor-pointer" onChange={(e) => setPubsPoints(parseFloat(e.target.value))} />
+            <label htmlFor="pubsPoints" className="block text-sm font-medium text-blue-100 mb-2">II - Publications (Qualité Scopus / IF) - Max 14 pts</label>
+            <input id="pubsPoints" type="range" step="0.5" min="0" max="14" value={pubsPoints} className="w-full h-2 bg-blue-300 rounded-lg appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-1 focus:ring-offset-slate-900" onChange={(e) => setPubsPoints(parseFloat(e.target.value))} />
             <div className="flex justify-between text-xs text-blue-200 mt-1">
               <span>0 pt</span><span className="font-bold text-white text-base">{pubsPoints}/14 pts</span><span>14 pts</span>
             </div>
           </div>
           <div>
-            <label className="block text-sm font-medium text-blue-100 mb-2">II - Communications (Quanti + Quali) - Max 6 pts</label>
-            <input type="range" step="0.5" min="0" max="6" value={commsPoints} className="w-full h-2 bg-blue-300 rounded-lg appearance-none cursor-pointer" onChange={(e) => setCommsPoints(parseFloat(e.target.value))} />
+            <label htmlFor="commsPoints" className="block text-sm font-medium text-blue-100 mb-2">II - Communications (Quanti + Quali) - Max 6 pts</label>
+            <input id="commsPoints" type="range" step="0.5" min="0" max="6" value={commsPoints} className="w-full h-2 bg-blue-300 rounded-lg appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-1 focus:ring-offset-slate-900" onChange={(e) => setCommsPoints(parseFloat(e.target.value))} />
             <div className="flex justify-between text-xs text-blue-200 mt-1">
               <span>0 pt</span><span className="font-bold text-white text-base">{commsPoints}/6 pts</span><span>6 pts</span>
             </div>
           </div>
           <div>
-            <label className="block text-sm font-medium text-blue-100 mb-2">III - Activités Pédagogiques (Documents, Séminaires...)</label>
-            <input type="range" min="0" max="20" value={pedagoPoints} className="w-full h-2 bg-blue-300 rounded-lg appearance-none cursor-pointer" onChange={(e) => setPedagoPoints(parseInt(e.target.value))} />
+            <label htmlFor="pedagoPoints" className="block text-sm font-medium text-blue-100 mb-2">III - Activités Pédagogiques (Documents, Séminaires...)</label>
+            <input id="pedagoPoints" type="range" min="0" max="20" value={pedagoPoints} className="w-full h-2 bg-blue-300 rounded-lg appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-1 focus:ring-offset-slate-900" onChange={(e) => setPedagoPoints(parseInt(e.target.value))} />
             <div className="flex justify-between text-xs text-blue-200 mt-1">
               <span>0</span><span className="font-bold text-white text-base">{pedagoPoints}/20 pts</span><span>20 pts</span>
             </div>
           </div>
           <div>
-            <label className="block text-sm font-medium text-blue-100 mb-2">IV - Responsabilités (Doyen, Labo, etc.)</label>
-            <input type="range" min="0" max="20" value={respPoints} className="w-full h-2 bg-blue-300 rounded-lg appearance-none cursor-pointer" onChange={(e) => setRespPoints(parseInt(e.target.value))} />
+            <label htmlFor="respPoints" className="block text-sm font-medium text-blue-100 mb-2">IV - Responsabilités (Doyen, Labo, etc.)</label>
+            <input id="respPoints" type="range" min="0" max="20" value={respPoints} className="w-full h-2 bg-blue-300 rounded-lg appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-1 focus:ring-offset-slate-900" onChange={(e) => setRespPoints(parseInt(e.target.value))} />
             <div className="flex justify-between text-xs text-blue-200 mt-1">
               <span>0</span><span className="font-bold text-white text-base">{respPoints}/20 pts</span><span>20 pts</span>
             </div>
