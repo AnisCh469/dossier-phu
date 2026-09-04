@@ -1,3 +1,6 @@
 ## 2026-08-22 - Improve form accessibility and icon-only buttons
 **Learning:** Icon-only buttons lack screen reader context, and form labels must be explicitly linked to inputs via `htmlFor` and `id` for full accessibility. Also, standard React components often require functions to be hoisted via `function` declarations rather than `const` arrow functions to avoid linting issues (like `no-use-before-define`) when called in `useEffect`.
 **Action:** Always ensure form inputs have proper `id` attributes matching their `htmlFor` labels, and add descriptive, localized `aria-label` attributes to all icon-only buttons. Prefer standard `function` declarations for helper functions within React components to satisfy ESLint.
+## 2024-03-24 - Accessible Custom File Inputs
+**Learning:** Using `display: hidden` (via Tailwind's `hidden` class) on custom file inputs removes them from the accessibility tree, making them completely inaccessible to keyboard users and screen readers, despite being wrapped in a functional `<label>`.
+**Action:** Replace `hidden` with `sr-only` to visually hide the input while keeping it accessible. Pair this with `focus-within` utility classes (e.g., `focus-within:ring-2`) on the parent `<label>` to provide visual focus indicators when keyboard users tab to the input.
